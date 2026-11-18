@@ -1,0 +1,104 @@
+# Studijní asistent – prototyp anonymizace (Tým06)
+
+Prototyp kroků 1 a 3 pipeline z dokumentu *Architektura AI agenta* – **varianta A (regexy + slovník jmen)**:
+přihlášení školním/Gmail účtem přes Google OAuth, načtení posledních 20 e-mailů a u každého
+tlačítko **„Zobrazit anonymní verzi“**, která ukáže přesně to, co by odešlo do AI (osobní údaje → `*****`).
+
+## Architektura (MVC)
+
+| Vrstva | Kde | Technologie |
+|---|---|---|
+| **View** | `frontend/` | React 19 + TypeScript 7 + Vite 8 |
+| **Controller** | `backend/.../controller` | Spring MVC REST (`/api/me`, `/api/emails`, `/api/emails/{id}/anonymized`) |
+| **Model** | `backend/.../model`, `service`, `anonymization` | DTO záznamy, `GmailService`, `MailAnalysisService`, `RegexAnonymizer` |
+
+```
+React (5173) ──/api, /oauth2──► Vite proxy ──► Spring Boot 4.1 (8080) ──► Gmail API (gmail.readonly)
+                                                  │
+                                                  ├─ MailTextExtractor   krok 1: MIME/base64url/HTML → text (Jsoup)
+                                                  ├─ Anonymizer          krok 3: RegexAnonymizer (A) | NerAnonymizer (B, později)
+                                                  └─ Caffeine cache      max. 15 min, nic se neukládá trvale
+```
+
+### Co anonymizace skrývá (`RegexAnonymizer`)
+
+| Typ | Jak |
+|---|---|
+| E-mail | regex `[\w.+-]+@[\w-]+(\.[\w-]+)+` – z adresy v textu i z hlaviček Od/Komu se navíc naučí jméno: `bogdan.walek@…` (jméno ze slovníku) i `kasian.holub@…` (tvar jméno.příjmení, i mimo slovník). Obecné adresy (`studijni.oddeleni@`, `no-reply@`, `info@`) a jednoslovné adresy se neučí. Porovnává se bez diakritiky (`jan.novak` → „Novák“, „Nováka“) |
+| Telefon | `602 123 456`, `602123456`, `+420 …`, `00420-…` |
+| Rodné číslo | `990101/1234` |
+| Titul | před jménem (Mgr., Ing., prof., doc., RNDr. …) i za ním (Ph.D., CSc., DiS., MBA …) |
+| Osoba | slovník ~300 křestních jmen se všemi pády (`resources/anonymization/first-names.txt`) + sousední slovo s velkým písmenem jako příjmení („Pavel Smolka“, „Vajgl Marek“), jméno za titulem, za pozdravem („Zdravíme Akim“), podpis za závěrem („Díky, Surý“), ženská příjmení na -ová/-ovou; jména z hlaviček Od/Komu a jméno přihlášeného studenta se skryjí v celém textu včetně skloňovaných tvarů |
+
+| Možné jméno | **pojistka pro jména mimo slovník:** každé další slovo s velkým písmenem uprostřed věty, které není v `resources/anonymization/allowed-words.txt` („odevzdejte Kasianu Holubovi“, „u Holuba“, „Nguyen Van An“). Zůstanou data, časy, dny v týdnu, zkratky předmětů (KIP/7DZDB, ZS) a slova na začátku věty / za pomlčkou. Skrýt víc je bezpečnější než skrýt míň. |
+| Není jméno | slovo u **lomítka** (IS/STAG, Moodle/Teams), slovo se **dvěma a více velkými písmeny za sebou** (IETF, StudyIS, NewsletterOU) a **název předmětu** za „přednáška / cvičení / předmět / kurz / zkouška / zápočet / úkol / hodina … (z, v, do, ZS 2026/2027 –)“ – např. „přednáška z Dobývání znalostí“. |
+
+### Posloupnost anonymizace (`RegexAnonymizer.anonymize`)
+
+1. **Pevné formáty (regexy):** e-mail, telefon, rodné číslo, titul. Z adres (v textu i v hlavičkách Od/Komu) ve tvaru `jmeno.prijmeni@…` se naučí jméno, i když není ve slovníku.
+2. **Rozdělení na slova:** slova z kroku 1 se přeskočí, slova u lomítka = není jméno.
+3. **Jména kolem titulu:** „Mgr. Ondřej Surý“, „Pavel Smolka, Ph.D.“
+4. **Slovník + kontext:** jméno ze slovníku + sousední příjmení, -ová/-ovou, po pozdravu, podpis za závěrem.
+5. **Známá jména v celém textu:** z hlaviček Od/Komu, z účtu studenta a naučená jména, i ve skloňovaných tvarech.
+6. **Pojistka (Možné jméno):** zbylá slova s velkým písmenem uprostřed věty, pokud nejsou výjimkou.
+7. **Maskování:** sloučit úseky (regexy mají přednost), nahradit `*` se zachováním mezer, spočítat nálezy podle typu.
+
+Výjimky (lomítko, 2+ velká písmena za sebou, název předmětu, začátek věty, `allowed-words.txt`) se kontrolují v krocích 2–6.
+
+Testy se skutečnými ukázkami: `backend/src/test/java/.../RegexAnonymizerTest.java`.
+
+## Požadavky
+
+- JDK 25, Node.js ≥ 22.12 (Vite 8), Maven není potřeba (je přiložen `mvnw`)
+
+## 1. Google Cloud – jednorázové nastavení (≈ 10 min)
+
+1. <https://console.cloud.google.com/> → vytvořit projekt (např. `studijni-asistent`).
+2. **APIs & Services → Library** → vyhledat **Gmail API** → **Enable**.
+3. **APIs & Services → OAuth consent screen** (Google Auth Platform):
+   - User type **External**, název aplikace, e-mail podpory.
+   - **Data access / Scopes** → přidat `.../auth/gmail.readonly` (+ `openid`, `email`, `profile`).
+   - **Audience → Test users** → přidat testovací účet (např. `tym301024@gmail.com`).
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID**
+   - Application type: **Web application**
+   - Authorized redirect URIs:
+     - `http://localhost:5173/login/oauth2/code/google`
+     - `http://localhost:8080/login/oauth2/code/google`
+5. Zkopírovat **Client ID** a **Client secret** do `backend/.env` (podle `backend/.env.example`):
+
+```
+GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxx
+```
+
+> `.env` je v `.gitignore` – nikdy ho necommitujte.
+> V testovacím režimu Google ukáže varování „neověřená aplikace“ (pokračovat přes *Advanced*)
+> a přihlášení vyprší po 7 dnech – viz kap. 7 dokumentu.
+
+## 2. Spuštění
+
+**Nejjednodušší (Windows):** dvojklik na `start.bat` v této složce. Otevře dvě okna (backend a frontend),
+počká, až aplikace nastartuje, a otevře prohlížeč. Zavřením obou oken se aplikace vypne.
+
+Ručně:
+
+```bash
+# terminál 1 – backend
+cd backend
+.\mvnw.cmd spring-boot:run    # PowerShell; v cmd: mvnw.cmd ...; Linux/Mac: ./mvnw ...
+
+# terminál 2 – frontend
+cd frontend
+npm install
+npm run dev
+```
+
+Otevřít <http://localhost:5173>, zadat Gmail adresu → **Připojit Gmail** → Google přihlášení
+(povolit přístup ke Gmailu) → seznam e-mailů → **Zobrazit anonymní verzi**.
+
+## Testy
+
+```bash
+cd backend
+.\mvnw.cmd test               # PowerShell; v cmd: mvnw.cmd test; Linux/Mac: ./mvnw test
+```

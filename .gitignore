@@ -1,0 +1,15 @@
+# Tajne udaje - nikdy necommitovat
+.env
+*.env
+!.env.example
+
+# IDE a system
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+~$*
+
+# Logy
+*.log

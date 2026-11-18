@@ -1,0 +1,178 @@
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #1c2230;
+  --muted: #5f6b7d;
+  --border: #dde1e7;
+  --primary: #2f5bd3;
+  --primary-text: #ffffff;
+  --anon: #7a3fd1;
+  --anon-bg: #f4eefc;
+  --mark: #e7dbfa;
+  --alert: #b3261e;
+  --alert-bg: #fdecea;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12151b;
+    --surface: #1b2029;
+    --text: #e6e9ef;
+    --muted: #9aa4b5;
+    --border: #2c3340;
+    --primary: #6d8ff0;
+    --primary-text: #0d1220;
+    --anon: #b28cf0;
+    --anon-bg: #221a31;
+    --mark: #3b2b58;
+    --alert: #ffb4ab;
+    --alert-bg: #3b1714;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { margin: 0 0 4px; font-size: 1.05rem; }
+code { font-size: 0.9em; }
+
+.muted { color: var(--muted); margin: 0; }
+.small { font-size: 0.85rem; margin-top: 8px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover:not(:disabled) { border-color: var(--primary); }
+button:disabled { opacity: 0.6; cursor: default; }
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.alert {
+  background: var(--alert-bg);
+  color: var(--alert);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+/* --- uvodni stranka --- */
+.connect {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.connect-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.connect-card label { font-weight: 600; margin-top: 12px; }
+.connect-card input {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.connect-card button { margin-top: 6px; padding: 10px; }
+.notes {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* --- seznam e-mailu --- */
+.emails {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.actions { display: flex; gap: 8px; }
+
+.list { display: flex; flex-direction: column; gap: 12px; }
+
+.email {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 16px 18px;
+}
+.email.is-anon {
+  border-color: var(--anon);
+  background: var(--anon-bg);
+}
+.email-content { min-width: 0; }
+.email-side { display: flex; align-items: flex-start; }
+.email.is-anon .email-side button { border-color: var(--anon); color: var(--anon); }
+
+.meta { color: var(--muted); font-size: 0.85rem; margin: 0 0 10px; overflow-wrap: anywhere; }
+
+.body {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.93rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 22em;
+  overflow-y: auto;
+}
+
+mark {
+  background: var(--mark);
+  color: var(--anon);
+  border-radius: 3px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.badge {
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--anon);
+  color: var(--anon);
+}
+
+@media (max-width: 600px) {
+  .email { grid-template-columns: 1fr; }
+  .email-side { order: -1; }
+}

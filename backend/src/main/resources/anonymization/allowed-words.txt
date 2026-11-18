@@ -1,0 +1,68 @@
+# Slova s velkym pismenem uprostred vety, ktera NEJSOU jmena osob (RegexAnonymizer).
+# Kazdy radek je ZACATEK slova (kmen) malymi pismeny - pokryje vsechny pady:
+#   ostrav -> Ostrava, Ostrave, Ostravske, Ostravskou...
+# Vse ostatni s velkym pismenem uprostred vety se skryje jako "mozne jmeno".
+# Pozor na kmeny, ktere jsou zaroven zacatkem prijmeni (napr. "morav" -> Moravec, "slez" -> Slezak).
+
+# --- platformy a aplikace ---
+moodl
+teams
+microsoft
+google
+gmail
+outlook
+zoom
+office
+youtube
+linkedin
+facebook
+instagram
+discord
+github
+stag
+portál
+
+# --- skola a mista ---
+ostrav
+opav
+praz
+prah
+brn
+olomouc
+moravsk
+moravskoslez
+slezsk
+česk
+evrop
+univerzit
+fakult
+katedr
+ústav
+rektor
+děkan
+senát
+knihovn
+
+# --- vyuka a ukoly ---
+korespondenčn
+semestráln
+zápočt
+závěrečn
+průběžn
+domácí
+samostatn
+skupinov
+úkol
+test
+zkouš
+přednáš
+cvičen
+seminář
+projekt
+prezentac
+laboratorn
+konzultac
+termín
+rozvrh
+harmonogram
+sylab
