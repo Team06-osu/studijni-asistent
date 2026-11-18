@@ -4,6 +4,24 @@ Prototyp kroků 1 a 3 pipeline z dokumentu *Architektura AI agenta* – **varian
 přihlášení školním/Gmail účtem přes Google OAuth, načtení posledních 20 e-mailů a u každého
 tlačítko **„Zobrazit anonymní verzi“**, která ukáže přesně to, co by odešlo do AI (osobní údaje → `*****`).
 
+## Struktura repozitáře
+
+```
+prototyp-anonymizace/
+├─ backend/          Spring Boot 4.1 (Java 25) – REST API, Gmail, anonymizace, testy
+├─ frontend/         React 19 + TypeScript + Vite – stránka pro připojení a seznam e-mailů
+├─ docs/             dokumentace projektu (Word)
+├─ start.bat         spuštění backendu i frontendu jedním dvojklikem (Windows)
+└─ README.md
+```
+
+## Dokumentace
+
+| Dokument | Obsah |
+|---|---|
+| [`docs/Architektura_AI_agenta_Tym06.docx`](docs/Architektura_AI_agenta_Tym06.docx) | architektura AI agenta: pipeline, anonymizace regexy + slovník jmen, nástroje a verze, přechod na Gmail, Spring AI |
+| [`docs/Prototyp_anonymizace_Tym06.docx`](docs/Prototyp_anonymizace_Tym06.docx) | technická dokumentace tohoto prototypu: struktura kódu, třídy, REST API, posloupnost anonymizace, nastavení, testy |
+
 ## Architektura (MVC)
 
 | Vrstva | Kde | Technologie |
