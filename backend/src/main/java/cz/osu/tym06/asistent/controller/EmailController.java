@@ -1,5 +1,6 @@
 package cz.osu.tym06.asistent.controller;
 
+import cz.osu.tym06.asistent.model.AnalysisDto;
 import cz.osu.tym06.asistent.model.AnonymizedEmailDto;
 import cz.osu.tym06.asistent.model.EmailDto;
 import cz.osu.tym06.asistent.service.MailAnalysisService;
@@ -47,6 +48,20 @@ public class EmailController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Neplatné ID zprávy");
         }
         return service.anonymized(user.getName(), client.getAccessToken().getTokenValue(), id, userNames(user));
+    }
+
+    /**
+     * Rozbor e-mailu pomoci AI (kroky 3-7): do AI odejde jen predmet a text se znackami [OSOBA_1]...,
+     * vysledek se vrati uz s doplnenymi udaji. GET, protoze nic nemeni (vysledek se cachuje 15 min).
+     */
+    @GetMapping("/{id}/analysis")
+    public AnalysisDto analysis(@PathVariable String id,
+                                @RegisteredOAuth2AuthorizedClient("google") OAuth2AuthorizedClient client,
+                                @AuthenticationPrincipal OAuth2User user) {
+        if (!GMAIL_ID.matcher(id).matches()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Neplatné ID zprávy");
+        }
+        return service.analysis(user.getName(), client.getAccessToken().getTokenValue(), id, userNames(user));
     }
 
     /** Jmeno prihlaseneho studenta se skryje vzdy ("Zdravime Akim"). */

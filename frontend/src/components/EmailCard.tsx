@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { api, type AnonymizedEmail, type Email, type PiiType } from '../api'
+import { api, type Analysis, type AnonymizedEmail, type Email, type PiiType } from '../api'
+import AnalysisPanel from './AnalysisPanel'
 
 const LABELS: Record<PiiType, string> = {
   OSOBA: 'osoby',
@@ -26,6 +27,8 @@ export default function EmailCard({ email }: { email: Email }) {
   const [showAnon, setShowAnon] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [analysis, setAnalysis] = useState<Analysis | null>(null)
+  const [analyzing, setAnalyzing] = useState(false)
 
   const toggle = async () => {
     if (showAnon) {
@@ -47,7 +50,19 @@ export default function EmailCard({ email }: { email: Email }) {
     setShowAnon(true)
   }
 
-  const counts = anon ? (Object.entries(anon.counts) as [PiiType, number][]).filter(([, n]) => n > 0) : []
+  const analyze = async () => {
+    setAnalyzing(true)
+    setError(null)
+    try {
+      setAnalysis(await api.analysis(email.id))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Analýza selhala')
+    } finally {
+      setAnalyzing(false)
+    }
+  }
+
+  const counts = anon ?(Object.entries(anon.counts) as [PiiType, number][]).filter(([, n]) => n > 0) : []
 
   return (
     <article className={`card email ${showAnon ? 'is-anon' : ''}`}>
@@ -73,11 +88,15 @@ export default function EmailCard({ email }: { email: Email }) {
         )}
         {email.truncated && <p className="muted small">Text zkrácen na 4 000 znaků (stejně jako pro AI).</p>}
         {error && <p className="alert">{error}</p>}
+        {analysis && <AnalysisPanel analysis={analysis} />}
       </div>
 
       <div className="email-side">
         <button className={showAnon ? '' : 'primary'} onClick={toggle} disabled={loading}>
           {loading ? 'Anonymizuji…' : showAnon ? 'Zobrazit původní' : 'Zobrazit anonymní verzi'}
+        </button>
+        <button onClick={analyze} disabled={analyzing}>
+          {analyzing ? 'AI pracuje…' : analysis ? 'Analyzovat znovu' : 'Analyzovat AI'}
         </button>
       </div>
     </article>

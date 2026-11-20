@@ -65,6 +65,43 @@ Výjimky (lomítko, 2+ velká písmena za sebou, název předmětu, začátek v�
 
 Testy se skutečnými ukázkami: `backend/src/test/java/.../RegexAnonymizerTest.java`.
 
+## AI pipeline (kroky 3–7)
+
+Tlačítko **„Analyzovat AI“** u e-mailu (nebo stránka **/demo** bez Gmailu – vložený text):
+
+```
+předmět + text ─► [3] anonymizace se značkami   "Pavel Smolka" → [OSOBA_1], jan.novak@osu.cz → [EMAIL_1]
+                      (mapa značek jen v paměti, do AI nikdy; stejná osoba i ve skloňování = stejná značka)
+               ─► [4] prompt: instrukce zvlášť (system), e-mail jako ohraničená data <email>…</email>
+               ─► [5] AI (max. 5 souběžně, timeout 20 s) – vrací JSON
+               ─► [6] validace; neplatná odpověď → 1× znovu, pak NEVYHODNOCENO
+               ─► [7] doplnění údajů zpět za značky; jistota < 0,6 → důležitá
+```
+
+Výstup: **kategorie** (zrušení výuky, přesun výuky, zpoždění, omluva, úkol/termín, zkouška, administrativa,
+informace, ostatní), **důležitost**, **jistota**, **shrnutí** a **podrobnosti** (předmět, původní a nový termín,
+místo, osoba, co udělat, do kdy). Fail-closed: když anonymizace selže, e-mail do AI neodejde.
+
+| Třída | Krok |
+|---|---|
+| `anonymization/PseudonymMap` | značky `[OSOBA_1]` ↔ původní hodnoty, `restore()`, `sweep()` (druhá kontrola před odesláním) |
+| `ai/PromptBuilder` | krok 4 |
+| `ai/AiClient` – `AnthropicClaudeClient`, `OpenAiCompatibleClient`, `MockAiClient` | krok 5 |
+| `ai/AiResponseParser` | krok 6 |
+| `ai/MailAiPipeline` | kroky 3–7 dohromady |
+| REST | `GET /api/emails/{id}/analysis`, `POST /api/demo/analyze` |
+
+### Nastavení AI (`backend/.env`)
+
+| Poskytovatel | `.env` | Cena (listopad 2026) |
+|---|---|---|
+| **Claude Haiku 5.5** (výchozí, týmový klíč) | nic – klíč je v `application.properties` | $0.10 / 1M vstup, $0.50 / 1M výstup ≈ $0.0003 za e-mail |
+| bez AI | `AI_PROVIDER=mock` | zdarma – jen klíčová slova, pro vývoj |
+| Google Gemini Flash-Lite | `AI_PROVIDER=openai`, `AI_API_KEY=AIza…`, `AI_MODEL=gemini-3.1-flash-lite` | free tier (data může Google použít), placeně $0.25 / $1.50 |
+| DeepSeek / OpenAI / OpenRouter / Ollama | `AI_PROVIDER=openai` + `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | podle poskytovatele |
+
+Ceny ověřte na stránkách poskytovatele; přesný název modelu Gemini najdete v Google AI Studio.
+
 ## Požadavky
 
 - JDK 25, Node.js ≥ 22.12 (Vite 8), Maven není potřeba (je přiložen `mvnw`)

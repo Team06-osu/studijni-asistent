@@ -116,9 +116,10 @@ public class RegexAnonymizer implements Anonymizer {
     }
 
     @Override
-    public Result anonymize(String text, Set<String> knownNames) {
+    public Result anonymize(String text, Set<String> knownNames, PseudonymMap pseudonyms) {
         if (text == null || text.isBlank()) {
-            return new Result(text == null ? "" : text, Map.of());
+            String empty = text == null ? "" : text;
+            return new Result(empty, empty, Map.of());
         }
         var ctx = new Ctx(text);
         if (knownNames != null) {
@@ -157,7 +158,7 @@ public class RegexAnonymizer implements Anonymizer {
         //    (jmena mimo slovnik: "odevzdejte Kasianu Holubovi", "u Holuba", "Nguyen Van An")
         findUnknownCapitalized(ctx, tokens);
 
-        return ctx.mask();
+        return ctx.mask(pseudonyms);
     }
 
     // ------------------------------------------------------------------ detektory
@@ -502,12 +503,17 @@ public class RegexAnonymizer implements Anonymizer {
             return false;
         }
 
-        Result mask() {
+        /**
+         * Prepise nalezene useky: do {@code text} hvezdickami (pro dashboard), do {@code pseudonymized}
+         * znackami z {@code pseudonyms} (pro AI). Jmeno + prijmeni vedle sebe = jedna znacka [OSOBA_1].
+         */
+        Result mask(PseudonymMap pseudonyms) {
             // prednost maji regexy (EMAIL, TELEFON...) pred OSOBA - poradi enumu
             spans.sort(Comparator.comparingInt(Span::start).thenComparing(Span::type));
             char[] out = text.toCharArray();
             boolean[] masked = new boolean[out.length];
             Map<PiiType, Integer> counts = new EnumMap<>(PiiType.class);
+            List<Span> accepted = new ArrayList<>();
 
             Span prev = null;
             for (Span s : spans) {
@@ -524,8 +530,9 @@ public class RegexAnonymizer implements Anonymizer {
                         out[i] = '*';
                     }
                 }
+                accepted.add(s);
                 // "Ondrej Sury" / "Kasianu Holubovi" = jedna osoba, ne dve
-                boolean nameLike = s.type == PiiType.OSOBA || s.type == PiiType.MOZNE_JMENO;
+                boolean nameLike = isNameLike(s);
                 boolean samePerson = nameLike && prev != null && prev.type == s.type
                     && SPACES.matcher(text.substring(prev.end, s.start)).matches();
                 if (!samePerson) {
@@ -533,7 +540,39 @@ public class RegexAnonymizer implements Anonymizer {
                 }
                 prev = s;
             }
-            return new Result(new String(out), counts);
+            return new Result(new String(out), pseudonymize(accepted, pseudonyms), counts);
+        }
+
+        /** Text pro AI: kazdy usek (nebo skupina slov jednoho jmena) -> znacka [TYP_n]. */
+        private String pseudonymize(List<Span> accepted, PseudonymMap pseudonyms) {
+            StringBuilder sb = new StringBuilder(text.length());
+            int pos = 0;
+            int i = 0;
+            while (i < accepted.size()) {
+                Span first = accepted.get(i);
+                int end = first.end;
+                PiiType type = first.type;
+                int j = i + 1;
+                // sousedni slova jmena ("Pavel Smolka", "Nguyen Van An") = jedna osoba
+                while (isNameLike(first) && j < accepted.size() && isNameLike(accepted.get(j))
+                    && SPACES.matcher(text.substring(end, accepted.get(j).start)).matches()) {
+                    if (accepted.get(j).type == PiiType.OSOBA) {
+                        type = PiiType.OSOBA;
+                    }
+                    end = accepted.get(j).end;
+                    j++;
+                }
+                sb.append(text, pos, first.start);
+                sb.append(pseudonyms.tokenFor(type, text.substring(first.start, end)));
+                pos = end;
+                i = j;
+            }
+            sb.append(text, pos, text.length());
+            return sb.toString();
+        }
+
+        private static boolean isNameLike(Span s) {
+            return s.type == PiiType.OSOBA || s.type == PiiType.MOZNE_JMENO;
         }
     }
 }

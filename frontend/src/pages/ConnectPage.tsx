@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../api'
 
 /** Uvodni stranka: student zada svou Gmail adresu a prihlasi se pres Google (OAuth 2.0). */
@@ -40,6 +40,7 @@ export default function ConnectPage() {
         />
 
         <button type="submit" className="primary">Připojit Gmail</button>
+        <Link to="/demo" className="button-link">Vyzkoušet AI bez Gmailu</Link>
 
         <ul className="notes">
           <li>Přihlášení proběhne bezpečně přes Google – heslo zadáváte jen u Googlu, aplikace ho nikdy nevidí.</li>

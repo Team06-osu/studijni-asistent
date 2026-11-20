@@ -32,6 +32,8 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/me").permitAll()
+                // demo: rozbor vlozeneho textu bez Gmailu (nepracuje s daty prihlaseneho uzivatele)
+                .requestMatchers("/api/demo/**").permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().permitAll())
             // REST API vraci 401 misto presmerovani na prihlasovaci stranku Googlu
@@ -46,9 +48,10 @@ public class SecurityConfig {
                 .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/api/logout"))
                 .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
             // CSRF token v cookie XSRF-TOKEN, React ho posila v hlavicce X-XSRF-TOKEN
-            // (odhlaseni je vyjimka - jen konci session, nic nemeni)
+            // (odhlaseni je vyjimka - jen konci session, nic nemeni; demo nepouziva session ani data uzivatele)
             .csrf(csrf -> csrf.spa().ignoringRequestMatchers(
-                PathPatternRequestMatcher.withDefaults().matcher("/api/logout")));
+                PathPatternRequestMatcher.withDefaults().matcher("/api/logout"),
+                PathPatternRequestMatcher.withDefaults().matcher("/api/demo/**")));
         return http.build();
     }
 

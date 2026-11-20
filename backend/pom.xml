@@ -30,6 +30,7 @@
 		<java.version>25</java.version>
 		<gmail-api.version>v1-rev20261106-2.9.2</gmail-api.version>
 		<jsoup.version>1.24.1</jsoup.version>
+		<anthropic-java.version>3.3.0</anthropic-java.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -64,6 +65,12 @@
 			<groupId>org.jsoup</groupId>
 			<artifactId>jsoup</artifactId>
 			<version>${jsoup.version}</version>
+		</dependency>
+		<!-- Oficialni SDK pro Claude (app.ai.provider=anthropic); ostatni poskytovatele jdou pres RestClient -->
+		<dependency>
+			<groupId>com.anthropic</groupId>
+			<artifactId>anthropic-java</artifactId>
+			<version>${anthropic-java.version}</version>
 		</dependency>
 		<!-- Cache vysledku (max. 15 min) -->
 		<dependency>
