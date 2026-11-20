@@ -3,6 +3,7 @@ import { api, type Analysis, type AnonymizedEmail, type Email, type PiiType } fr
 import AnalysisPanel from './AnalysisPanel'
 
 const LABELS: Record<PiiType, string> = {
+  ODKAZ: 'odkazy',
   OSOBA: 'osoby',
   MOZNE_JMENO: 'možná jména',
   EMAIL: 'e-maily',

@@ -15,7 +15,29 @@ const DETAIL_LABELS: [keyof AnalysisDetails, string][] = [
   ['person', 'Osoba'],
   ['action', 'Co udělat'],
   ['deadline', 'Do kdy'],
+  ['link', 'Odkaz'],
 ]
+
+const URL_RE = /((?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)])/g
+
+/** Kratky popisek odkazu: domena + zacatek cesty. */
+function shortUrl(url: string): string {
+  const clean = url.replace(/^https?:\/\//, '')
+  return clean.length > 48 ? clean.slice(0, 45) + '…' : clean
+}
+
+/** Odkazy (uz doplnene zpet za [ODKAZ_n]) jako klikatelne <a>; jen http(s), nic jineho se nespousti. */
+function linkify(text: string): ReactNode[] {
+  return text.split(URL_RE).map((part, i) => {
+    if (i % 2 === 0) return part
+    const href = part.startsWith('www.') ? `https://${part}` : part
+    return (
+      <a key={i} href={href} target="_blank" rel="noopener noreferrer nofollow" title={part}>
+        {shortUrl(part)}
+      </a>
+    )
+  })
+}
 
 /** Znacky [OSOBA_1] zvyraznime, at je videt, co odeslo do AI misto osobnich udaju. */
 function highlightTokens(text: string): ReactNode[] {
@@ -49,14 +71,14 @@ export default function AnalysisPanel({ analysis }: { analysis: Analysis }) {
       )}
       {!ok && <p className="alert">{analysis.error}</p>}
 
-      {analysis.summary && <p className="summary">{analysis.summary}</p>}
+      {analysis.summary && <p className="summary">{linkify(analysis.summary)}</p>}
 
       {details.length > 0 && (
         <dl className="details">
           {details.map(([key, label]) => (
             <div key={key}>
               <dt>{label}</dt>
-              <dd>{analysis.details[key]}</dd>
+              <dd>{linkify(analysis.details[key] ?? '')}</dd>
             </div>
           ))}
         </dl>

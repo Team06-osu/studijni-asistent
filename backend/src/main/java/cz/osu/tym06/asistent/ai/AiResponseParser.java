@@ -53,7 +53,8 @@ public final class AiResponseParser {
         JsonNode d = root.path("podrobnosti");
         AiAnalysis.Details details = d.isObject()
             ? new AiAnalysis.Details(text(d.path("predmet")), text(d.path("puvodni_termin")), text(d.path("novy_termin")),
-                text(d.path("misto")), text(d.path("osoba")), text(d.path("ukol_pro_studenta")), text(d.path("termin_splneni")))
+                text(d.path("misto")), text(d.path("osoba")), text(d.path("ukol_pro_studenta")), text(d.path("termin_splneni")),
+                text(d.path("odkaz")))
             : AiAnalysis.Details.EMPTY;
 
         return new AiAnalysis(category, importance, confidence, summary, details);

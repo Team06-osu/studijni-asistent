@@ -22,15 +22,16 @@ public record AiAnalysis(MailCategory category, Importance importance, double co
      * @param person       kdo zpravu poslal nebo koho se tyka (obvykle znacka [OSOBA_1])
      * @param action       co ma student udelat
      * @param deadline     do kdy
+     * @param link         nejdulezitejsi odkaz pro studenta (od AI prijde znacka [ODKAZ_1], po doplneni URL)
      */
     public record Details(String course, String originalTime, String newTime, String place, String person,
-                          String action, String deadline) {
+                          String action, String deadline, String link) {
 
-        public static final Details EMPTY = new Details(null, null, null, null, null, null, null);
+        public static final Details EMPTY = new Details(null, null, null, null, null, null, null, null);
 
         Details map(UnaryOperator<String> f) {
             return new Details(f.apply(course), f.apply(originalTime), f.apply(newTime), f.apply(place),
-                f.apply(person), f.apply(action), f.apply(deadline));
+                f.apply(person), f.apply(action), f.apply(deadline), f.apply(link));
         }
     }
 

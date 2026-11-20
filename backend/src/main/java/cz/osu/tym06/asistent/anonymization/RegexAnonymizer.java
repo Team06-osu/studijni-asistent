@@ -34,6 +34,16 @@ public class RegexAnonymizer implements Anonymizer {
 
     private static final int U = Pattern.UNICODE_CHARACTER_CLASS;
 
+    /**
+     * Odkaz ve spickatych zavorkach, jak ho vyrabi prevod HTML na text: {@code <https://...>}.
+     * Muze byt zalomeny pres vic radku - bere se vse az po {@code >}.
+     */
+    static final Pattern BRACKETED_URL = Pattern.compile("(?<=<)\\s*(?:https?://|www\\.)[^<>]{1,3000}?(?=>)", U);
+
+    /** Volny odkaz v textu; koncova interpunkce (tecka za vetou) do odkazu nepatri. */
+    static final Pattern URL = Pattern.compile(
+        "(?<![\\w@])(?:https?://|www\\.)[^\\s<>\"'\\[\\]{}|\\\\^`]+(?<![.,;:!?)])", U);
+
     /** jan.novak@osu.cz, Bogdan.Walek@osu.cz */
     public static final Pattern EMAIL = Pattern.compile("(?<![\\w.+-])[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+", U);
 
@@ -134,7 +144,8 @@ public class RegexAnonymizer implements Anonymizer {
             }
         }
 
-        // 1) Pevne formaty
+        // 1) Pevne formaty (odkaz cely jako jeden usek - slova uvnitr URL nejsou jmena)
+        findUrls(ctx);
         findEmails(ctx);
         addAll(ctx, PHONE, PiiType.TELEFON);
         addAll(ctx, BIRTH_NUMBER, PiiType.RODNE_CISLO);
@@ -162,6 +173,27 @@ public class RegexAnonymizer implements Anonymizer {
     }
 
     // ------------------------------------------------------------------ detektory
+
+    /** Odkazy: nejdriv {@code <...>} (i zalomene), pak volne URL, ktere nelezi uvnitr predchozich. */
+    private void findUrls(Ctx ctx) {
+        List<int[]> bracketed = new ArrayList<>();
+        Matcher b = BRACKETED_URL.matcher(ctx.text);
+        while (b.find()) {
+            int start = b.start();
+            while (start < b.end() && Character.isWhitespace(ctx.text.charAt(start))) {
+                start++;
+            }
+            ctx.add(start, b.end(), PiiType.ODKAZ);
+            bracketed.add(new int[] {start, b.end()});
+        }
+        Matcher m = URL.matcher(ctx.text);
+        while (m.find()) {
+            int s = m.start();
+            if (bracketed.stream().noneMatch(r -> r[0] <= s && s < r[1])) {
+                ctx.add(s, m.end(), PiiType.ODKAZ);
+            }
+        }
+    }
 
     private void findEmails(Ctx ctx) {
         Matcher m = EMAIL.matcher(ctx.text);

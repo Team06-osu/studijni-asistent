@@ -11,7 +11,7 @@ export type Email = {
   truncated: boolean
 }
 
-export type PiiType = 'EMAIL' | 'TELEFON' | 'RODNE_CISLO' | 'TITUL' | 'OSOBA' | 'MOZNE_JMENO'
+export type PiiType = 'ODKAZ' | 'EMAIL' | 'TELEFON' | 'RODNE_CISLO' | 'TITUL' | 'OSOBA' | 'MOZNE_JMENO'
 
 export type AnonymizedEmail = {
   id: string
@@ -28,6 +28,8 @@ export type AnalysisDetails = {
   person: string | null
   action: string | null
   deadline: string | null
+  /** Nejdulezitejsi odkaz pro studenta (uz doplnena URL). */
+  link: string | null
 }
 
 /** Vysledek AI pipeline (kroky 3-7) - jmena uz jsou doplnena zpet. */

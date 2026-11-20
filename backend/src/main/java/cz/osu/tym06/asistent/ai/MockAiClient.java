@@ -15,6 +15,7 @@ public class MockAiClient implements AiClient {
 
     private static final Pattern EMAIL_BLOCK = Pattern.compile("<email>\\s*(.*?)\\s*</email>", Pattern.DOTALL);
     private static final Pattern PERSON = Pattern.compile("\\[OSOBA_\\d+]");
+    private static final Pattern LINK = Pattern.compile("\\[ODKAZ_\\d+]");
     private static final Pattern DATE_TIME = Pattern.compile(
         "(?:(?:pondělí|úterý|středa|středu|čtvrtek|pátek|sobota|sobotu|neděle|neděli|zítra|dnes)\\s*)?"
             + "\\d{1,2}\\.\\s?\\d{1,2}\\.(?:\\s?\\d{4})?(?:\\s*(?:v|od|do)?\\s*\\d{1,2}[:.]\\d{2})?"
@@ -78,6 +79,8 @@ public class MockAiClient implements AiClient {
         details.put("osoba", person.find() ? person.group() : null);
         details.put("ukol_pro_studenta", null);
         details.put("termin_splneni", category == MailCategory.UKOL_TERMIN ? first : null);
+        Matcher link = LINK.matcher(email);
+        details.put("odkaz", link.find() ? link.group() : null);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("kategorie", category.name());

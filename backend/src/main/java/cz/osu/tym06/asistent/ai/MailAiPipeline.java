@@ -67,7 +67,7 @@ public class MailAiPipeline {
         }
 
         // 4) Prompt
-        String user = prompts.user(sentSubject, sentBody, date);
+        String user = prompts.user(sentSubject, sentBody, date, pseudonyms.linkDomains());
 
         // 5) + 6) Volani a validace, pri nevalidni odpovedi jednou znovu
         AiAnalysis analysis = null;

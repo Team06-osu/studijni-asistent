@@ -37,6 +37,9 @@ public final class PseudonymMap {
      * @param value puvodni text v e-mailu ("Pavel Smolka", "602 123 456")
      */
     public String tokenFor(PiiType type, String value) {
+        if (type == PiiType.ODKAZ) {
+            value = value.replaceAll("\\s+", "");     // zalomeny odkaz -> jeden radek
+        }
         String label = label(type);
         String norm = normalize(type, value);
         String key = label + ":" + norm;
@@ -94,12 +97,30 @@ public final class PseudonymMap {
                             Pattern.UNICODE_CHARACTER_CLASS).matcher(result).replaceAll(Matcher.quoteReplacement(token));
                     }
                 }
-            } else if (token.startsWith("[EMAIL_") || token.startsWith("[TELEFON_") || token.startsWith("[RODNE_CISLO_")) {
+            } else if (token.startsWith("[EMAIL_") || token.startsWith("[TELEFON_") || token.startsWith("[RODNE_CISLO_")
+                || token.startsWith("[ODKAZ_")) {
                 result = result.replace(value, token);
             }
         }
         return result;
     }
+
+    /**
+     * Znacka odkazu -> jen domena ("[ODKAZ_1]" -> "moodle.osu.cz"). Domena neni osobni udaj a AI z ni
+     * pozna, o jaky odkaz jde (Moodle, Teams, odhlaseni newsletteru); cesta a parametry do AI neodchazi.
+     */
+    public Map<String, String> linkDomains() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (var e : tokenToValue.entrySet()) {
+            if (e.getKey().startsWith("[ODKAZ_")) {
+                Matcher m = DOMAIN.matcher(e.getValue());
+                out.put(e.getKey(), m.find() ? m.group(1).toLowerCase(Locale.ROOT) : "?");
+            }
+        }
+        return out;
+    }
+
+    private static final Pattern DOMAIN = Pattern.compile("^(?:https?://)?(?:[^@/?#]*@)?([^/:?#]+)");
 
     /** Pocet znacek (ruznych udaju). */
     public int size() {
@@ -154,6 +175,7 @@ public final class PseudonymMap {
                 String digits = value.replaceAll("\\D", "");
                 yield digits.length() > 9 ? digits.substring(digits.length() - 9) : digits;
             }
+            case ODKAZ -> value;     // v URL zalezi na velikosti pismen
             default -> value.strip().toLowerCase(Locale.ROOT);
         };
     }

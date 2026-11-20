@@ -147,6 +147,21 @@ class MailAiPipelineTest {
     }
 
     @Test
+    void linkTokenFromAiIsRestoredToUrl() {
+        var ai = new FakeAi("""
+            {"kategorie":"UKOL_TERMIN","dulezitost":"VYSOKA","jistota":0.9,
+             "shrnuti":"Úkol odevzdejte do pátku přes [ODKAZ_1].",
+             "podrobnosti":{"ukol_pro_studenta":"Nahrát PDF","termin_splneni":"pátek","odkaz":"[ODKAZ_1]"}}""");
+        AnalysisDto r = pipeline(ai).analyze("Úkol 2",
+            "Odevzdejte do pátku: https://moodle.osu.cz/mod/assign/view.php?id=4242&User=Novak", Set.of(), null);
+
+        String sent = ai.received.getFirst();
+        assertThat(sent).contains("[ODKAZ_1]", "[ODKAZ_1] = moodle.osu.cz").doesNotContain("view.php", "Novak");
+        assertThat(r.summary()).isEqualTo("Úkol odevzdejte do pátku přes https://moodle.osu.cz/mod/assign/view.php?id=4242&User=Novak.");
+        assertThat(r.details().link()).isEqualTo("https://moodle.osu.cz/mod/assign/view.php?id=4242&User=Novak");
+    }
+
+    @Test
     void mockClientProducesValidJson() {
         var mock = new MockAiClient(JSON);
         AnalysisDto r = pipeline(mock).analyze(SUBJECT, BODY, Set.of(), null);

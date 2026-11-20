@@ -59,6 +59,31 @@ class PseudonymMapTest {
     }
 
     @Test
+    void wholeLinkIsOneTokenAndWordsInsideAreNotNames() {
+        var map = new PseudonymMap();
+        // jako v e-mailu od Googlu: odkaz v <...>, zalomeny pres radek, s velkymi pismeny uvnitr
+        String text = "Potvrdit nastavení\n<https://c.gle/AGSJxQyAJsaWYTldV2A20ksoxG06PvM__PkwM0tcTG_I_eTn-\n"
+            + "Z8JRGG1OL7ebRIZld4X7qHQs-fD_MjaLbJzqd9GUbeoIOQkCjFUKVnaDi90Nf3d6>\n"
+            + "Více na www.osu.cz/Studium/Rozvrh.";
+        var r = anonymizer.anonymize(text, Set.of(), map);
+
+        assertThat(r.pseudonymized()).isEqualTo("Potvrdit nastavení\n<[ODKAZ_1]>\nVíce na [ODKAZ_2].");
+        assertThat(r.counts()).containsOnlyKeys(PiiType.ODKAZ);
+        assertThat(map.entries().get("[ODKAZ_1]")).startsWith("https://c.gle/AGSJ").doesNotContain("\n").endsWith("6");
+        assertThat(map.restore("Ověřte přes [ODKAZ_2]")).isEqualTo("Ověřte přes www.osu.cz/Studium/Rozvrh");
+        assertThat(map.linkDomains()).containsEntry("[ODKAZ_1]", "c.gle").containsEntry("[ODKAZ_2]", "www.osu.cz");
+    }
+
+    @Test
+    void emailInsideLinkIsHiddenWithTheLink() {
+        var map = new PseudonymMap();
+        var r = anonymizer.anonymize("Odhlásit: https://news.osu.cz/unsubscribe?email=jan.novak@osu.cz&id=7", Set.of(), map);
+
+        assertThat(r.pseudonymized()).isEqualTo("Odhlásit: [ODKAZ_1]");
+        assertThat(map.linkDomains()).containsEntry("[ODKAZ_1]", "news.osu.cz");
+    }
+
+    @Test
     void sweepHidesKnownNameMissedAtSentenceStart() {
         var map = new PseudonymMap();
         // "Holub" na zacatku vety anonymizace sama nenajde (znamy limit varianty A) - sweep ano
