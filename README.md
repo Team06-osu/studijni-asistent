@@ -108,7 +108,8 @@ Ceny ověřte na stránkách poskytovatele; přesný název modelu Gemini najdet
 
 ## Požadavky
 
-- JDK 25, Node.js ≥ 22.12 (Vite 8), Maven není potřeba (je přiložen `mvnw`)
+- JDK 25, Maven není potřeba (je přiložen `mvnw`)
+- Node.js ≥ 22.12 (Vite 8) jen pro vývoj přes `npm run dev` – `./mvnw package` si Node stáhne sám (do `backend/target/node`)
 
 ## 1. Google Cloud – jednorázové nastavení (≈ 10 min)
 
@@ -136,15 +137,30 @@ GOOGLE_CLIENT_SECRET=GOCSPX-xxxx
 
 ## 2. Spuštění
 
+### Jako jeden jar (frontend uvnitř) – http://localhost:8080
+
+```bash
+cd backend
+.\mvnw.cmd package            # stáhne Node, npm ci, npm run build, výstup Vite → target/classes/static, testy, jar
+java -jar target\backend-0.0.1-SNAPSHOT.jar   # spouštět ze složky backend (načte backend/.env)
+```
+
+Celá aplikace (React i API) běží z jedné adresy <http://localhost:8080> – bez Vite proxy, cookies i OAuth
+na stejném originu. Obnovení stránky na podstránce (`/emails`, `/demo`) funguje: Spring vrátí `index.html`
+a cestu vyřeší React Router (`SpaWebConfig`). `/api/**` a chybějící soubory dál vrací chybu.
+
+### Vývoj (hot reload) – http://localhost:5173
+
 **Nejjednodušší (Windows):** dvojklik na `start.bat` v této složce. Otevře dvě okna (backend a frontend),
 počká, až aplikace nastartuje, a otevře prohlížeč. Zavřením obou oken se aplikace vypne.
+Backend se přitom spouští bez buildu frontendu (`-Dskip.installnodenpm -Dskip.npm`), React běží z Vite.
 
 Ručně:
 
 ```bash
 # terminál 1 – backend
 cd backend
-.\mvnw.cmd spring-boot:run    # PowerShell; v cmd: mvnw.cmd ...; Linux/Mac: ./mvnw ...
+.\mvnw.cmd spring-boot:run "-Dskip.installnodenpm" "-Dskip.npm"   # PowerShell; Linux/Mac: ./mvnw ... bez uvozovek
 
 # terminál 2 – frontend
 cd frontend
@@ -155,16 +171,21 @@ npm run dev
 Otevřít <http://localhost:5173>, zadat Gmail adresu → **Připojit Gmail** → Google přihlášení
 (povolit přístup ke Gmailu) → seznam e-mailů → **Zobrazit anonymní verzi**.
 
+Vite proxy zachovává adresu (`changeOrigin: false`), takže i při vývoji jde OAuth callback i přesměrování
+po přihlášení na `localhost:5173`. Obě redirect URI (5173 a 8080) musí být v Google Cloud povolené.
+
 ## Docker
 
 Z kořene repozitáře sestavte image a spusťte kontejner:
 
 ```powershell
 docker build -t studijni-asistent .
-docker run --rm -p 9090:9090 -e PORT=9090 --env-file backend/.env studijni-asistent
+docker run --rm -p 8080:8080 --env-file backend/.env studijni-asistent
 ```
 
-Otevřete <http://localhost:9090/api/me>. Dokud Maven nebalí frontend, je v kontejneru dostupné API a React se spouští zvlášť.
+Otevřete <http://localhost:8080> – frontend je součástí jaru, takže v kontejneru běží celá aplikace.
+Port lze změnit proměnnou `PORT` (`-e PORT=9090 -p 9090:9090`); pro přihlášení Gmailem ale musí být
+odpovídající redirect URI (`http://localhost:9090/login/oauth2/code/google`) povolená v Google Cloud.
 Bez `--env-file` (tj. bez `AI_API_KEY`) kontejner nenastartuje – klíč není v image ani v repozitáři.
 
 V Cloud Run nastavte `GOOGLE_CLIENT_ID` a `GOOGLE_CLIENT_SECRET` jako proměnné prostředí služby a klíč na AI
@@ -184,3 +205,5 @@ Port nastavuje Cloud Run přes `PORT`.
 cd backend
 .\mvnw.cmd test               # PowerShell; v cmd: mvnw.cmd test; Linux/Mac: ./mvnw test
 ```
+
+Rychleji bez buildu frontendu: `.\mvnw.cmd test "-Dskip.installnodenpm" "-Dskip.npm"`.

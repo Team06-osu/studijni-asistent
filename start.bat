@@ -19,7 +19,8 @@ if not exist "frontend\node_modules" (
   popd
 )
 
-start "Studijni asistent - backend (8080)" cmd /k "cd /d "%~dp0backend" && mvnw.cmd spring-boot:run"
+rem Vyvoj: frontend bezi z Vite (npm run dev), proto backend bez buildu frontendu v Mavenu.
+start "Studijni asistent - backend (8080)" cmd /k "cd /d "%~dp0backend" && mvnw.cmd spring-boot:run -Dskip.installnodenpm -Dskip.npm"
 start "Studijni asistent - frontend (5173)" cmd /k "cd /d "%~dp0frontend" && npm run dev"
 
 echo Cekam, az backend nastartuje (prvni spusteni muze trvat i minutu)...
