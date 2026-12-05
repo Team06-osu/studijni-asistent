@@ -151,6 +151,19 @@ npm run dev
 Otevřít <http://localhost:5173>, zadat Gmail adresu → **Připojit Gmail** → Google přihlášení
 (povolit přístup ke Gmailu) → seznam e-mailů → **Zobrazit anonymní verzi**.
 
+## Docker
+
+Z kořene repozitáře sestavte image a spusťte kontejner:
+
+```powershell
+docker build -t studijni-asistent .
+docker run --rm -p 9090:9090 -e PORT=9090 studijni-asistent
+```
+
+Otevřete <http://localhost:9090/api/me>. Dokud Maven nebalí frontend, je v kontejneru dostupné API a React se spouští zvlášť.
+
+Lokálně lze při `docker run` přidat `--env-file backend/.env`. V Cloud Run nastavte `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` a případně `AI_PROVIDER` a `AI_API_KEY` jako proměnné prostředí služby. Port nastavuje Cloud Run přes `PORT`.
+
 ## Testy
 
 ```bash
