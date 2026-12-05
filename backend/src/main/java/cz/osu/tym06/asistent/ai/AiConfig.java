@@ -48,8 +48,8 @@ public class AiConfig {
 
     private static String required(String value, String envName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Chybí API klíč pro AI: doplňte " + envName
-                + " do backend/.env, nebo nastavte AI_PROVIDER=mock.");
+            throw new IllegalStateException("Chybí API klíč pro AI: nastavte proměnnou " + envName
+                + " (lokálně v backend/.env, v Google Cloudu ze Secret Manageru), nebo AI_PROVIDER=mock.");
         }
         return value.strip();
     }

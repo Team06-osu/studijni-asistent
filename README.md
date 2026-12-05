@@ -95,10 +95,14 @@ místo, osoba, co udělat, do kdy). Fail-closed: když anonymizace selže, e-mai
 
 | Poskytovatel | `.env` | Cena (listopad 2026) |
 |---|---|---|
-| **Claude Haiku 5.5** (výchozí, týmový klíč) | nic – klíč je v `application.properties` | $0.10 / 1M vstup, $0.50 / 1M výstup ≈ $0.0003 za e-mail |
+| **Claude Haiku 5.5** (výchozí) | `AI_API_KEY=<týmový klíč z Claude Console>` | $0.10 / 1M vstup, $0.50 / 1M výstup ≈ $0.0003 za e-mail |
 | bez AI | `AI_PROVIDER=mock` | zdarma – jen klíčová slova, pro vývoj |
-| Google Gemini Flash-Lite | `AI_PROVIDER=openai`, `AI_API_KEY=AIza…`, `AI_MODEL=gemini-3.1-flash-lite` | free tier (data může Google použít), placeně $0.25 / $1.50 |
+| Google Gemini Flash-Lite | `AI_PROVIDER=openai`, `AI_API_KEY=<klíč z AI Studio>`, `AI_MODEL=gemini-3.1-flash-lite` | free tier (data může Google použít), placeně $0.25 / $1.50 |
 | DeepSeek / OpenAI / OpenRouter / Ollama | `AI_PROVIDER=openai` + `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | podle poskytovatele |
+
+> **Klíč na AI nikdy nepatří do kódu ani do gitu** – aplikace ho čte jen z proměnné `AI_API_KEY`
+> (lokálně `backend/.env`, v Google Cloudu Secret Manager). Bez klíče backend nenastartuje
+> s chybou „Chybí API klíč pro AI“; pro vývoj bez klíče nastavte `AI_PROVIDER=mock`.
 
 Ceny ověřte na stránkách poskytovatele; přesný název modelu Gemini najdete v Google AI Studio.
 
@@ -157,12 +161,22 @@ Z kořene repozitáře sestavte image a spusťte kontejner:
 
 ```powershell
 docker build -t studijni-asistent .
-docker run --rm -p 9090:9090 -e PORT=9090 studijni-asistent
+docker run --rm -p 9090:9090 -e PORT=9090 --env-file backend/.env studijni-asistent
 ```
 
 Otevřete <http://localhost:9090/api/me>. Dokud Maven nebalí frontend, je v kontejneru dostupné API a React se spouští zvlášť.
+Bez `--env-file` (tj. bez `AI_API_KEY`) kontejner nenastartuje – klíč není v image ani v repozitáři.
 
-Lokálně lze při `docker run` přidat `--env-file backend/.env`. V Cloud Run nastavte `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` a případně `AI_PROVIDER` a `AI_API_KEY` jako proměnné prostředí služby. Port nastavuje Cloud Run přes `PORT`.
+V Cloud Run nastavte `GOOGLE_CLIENT_ID` a `GOOGLE_CLIENT_SECRET` jako proměnné prostředí služby a klíč na AI
+předejte ze **Secret Manageru** (servisní účet Cloud Run potřebuje roli `Secret Manager Secret Accessor`):
+
+```bash
+gcloud secrets create anthropic-api-key --data-file=-        # vložit klíč, ukončit Ctrl+Z / Ctrl+D
+gcloud run deploy studijni-asistent --source . --set-secrets=AI_API_KEY=anthropic-api-key:latest
+```
+
+Nový klíč (po zrušení starého) = jen nová verze secretu: `gcloud secrets versions add anthropic-api-key --data-file=-`.
+Port nastavuje Cloud Run přes `PORT`.
 
 ## Testy
 

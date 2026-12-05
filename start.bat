@@ -5,9 +5,11 @@ rem Zavreni obou oken = vypnuti aplikace.
 cd /d "%~dp0"
 
 if not exist "backend\.env" (
-  echo UPOZORNENI: chybi backend\.env s GOOGLE_CLIENT_ID a GOOGLE_CLIENT_SECRET.
-  echo Aplikace nastartuje, AI funguje na strance /demo, prihlaseni Gmailem ale ne.
-  echo Pro Gmail vytvorte backend\.env podle backend\.env.example.
+  echo CHYBA: chybi soubor backend\.env s AI_API_KEY, GOOGLE_CLIENT_ID a GOOGLE_CLIENT_SECRET.
+  echo Vytvorte ho podle backend\.env.example - klice dostanete od clena tymu.
+  echo Bez klice na AI lze nastavit AI_PROVIDER=mock.
+  pause
+  exit /b 1
 )
 
 if not exist "frontend\node_modules" (
