@@ -1,0 +1,28 @@
+# Automaticke nasazeni na Cloud Run po pushi do main (Cloud Build trigger "deploy-main").
+# Sestavi image z Dockerfilu, nahraje ho do Artifact Registry a nasadi novou revizi.
+# Promenne prostredi a secrety (AI_API_KEY, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET)
+# zustavaji nastavene na sluzbe - tady se meni jen image.
+substitutions:
+  _REGION: europe-west1
+  _SERVICE: studijni-asistent
+  _IMAGE: europe-west1-docker.pkg.dev/${PROJECT_ID}/cloud-run-source-deploy/studijni-asistent
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    args: ['build', '-t', '${_IMAGE}:${SHORT_SHA}', '-t', '${_IMAGE}:latest', '.']
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '--all-tags', '${_IMAGE}']
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args: ['run', 'deploy', '${_SERVICE}', '--image', '${_IMAGE}:${SHORT_SHA}', '--region', '${_REGION}', '--quiet']
+
+images:
+  - ${_IMAGE}:${SHORT_SHA}
+
+options:
+  logging: CLOUD_LOGGING_ONLY

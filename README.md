@@ -199,6 +199,23 @@ gcloud run deploy studijni-asistent --source . --set-secrets=AI_API_KEY=anthropi
 Nový klíč (po zrušení starého) = jen nová verze secretu: `gcloud secrets versions add anthropic-api-key --data-file=-`.
 Port nastavuje Cloud Run přes `PORT`.
 
+## Nasazení (Google Cloud Run)
+
+**Aplikace běží na <https://studijni-asistent-958157353371.europe-west1.run.app>**
+
+- Účet `tym301024@gmail.com`, projekt `studijni-asistent` (`project-bd1fab00-11b5-4cb6-9cf`), region `europe-west1`,
+  max. 1 instance, 1 GB RAM.
+- **Každý push do `main` se nasadí sám** – Cloud Build trigger `deploy-main` podle [`cloudbuild.yaml`](cloudbuild.yaml)
+  (build z `Dockerfile` → Artifact Registry → nová revize Cloud Run). Build trvá cca 5–8 min,
+  průběh: Cloud Build → History.
+- Klíče jsou v **Secret Manageru** a služba je čte jako proměnné prostředí:
+  `anthropic-api-key` → `AI_API_KEY`, `google-client-id` → `GOOGLE_CLIENT_ID`, `google-client-secret` → `GOOGLE_CLIENT_SECRET`.
+  Nová hodnota = nová verze secretu a pak nová revize (`gcloud run services update studijni-asistent --region europe-west1
+  --update-secrets=AI_API_KEY=anthropic-api-key:latest`).
+- `SERVER_FORWARD_HEADERS_STRATEGY=framework` – Spring za proxy Cloud Run vytváří `https://` redirect URI pro OAuth.
+- OAuth klient je v témže projektu; povolené redirect URI: Cloud Run adresa, `localhost:8080` a `localhost:5173`
+  (vše `/login/oauth2/code/google`). Přihlásit se mohou jen účty v *Audience → Test users*.
+
 ## Testy
 
 ```bash
