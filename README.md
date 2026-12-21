@@ -7,6 +7,24 @@ Původně prototyp kroků 1 a 3 pipeline z dokumentu *Architektura AI agenta* �
 přihlášení školním/Gmail účtem přes Google OAuth, načtení posledních 20 e-mailů a u každého
 tlačítko **„Zobrazit anonymní verzi“**, která ukáže přesně to, co by odešlo do AI (osobní údaje → `*****`).
 
+## Instalace do telefonu
+
+Aplikace je PWA – nestahuje se z Google Play ani App Store, instaluje se přímo z prohlížeče.
+
+**Android (Chrome)**
+1. Otevři <https://studijni-asistent-958157353371.europe-west1.run.app> v **Chromu**
+   (ne v prohlížeči uvnitř jiné aplikace, např. Messengeru nebo Gmailu).
+2. Menu **⋮** → **Přidat na plochu** → **Nainstalovat** (případně *Nainstalovat a vytvořit zástupce*).
+3. Aplikace se objeví mezi aplikacemi a na ploše.
+
+**iPhone (Safari)**
+1. Otevři stejnou adresu v **Safari**.
+2. Tlačítko **Sdílet** → **Přidat na plochu**, nech zapnuté **Otevřít jako webovou aplikaci** → **Přidat**.
+
+Poznámky:
+- Přihlásit se zatím jde jen účtem, který je v Google OAuth přidaný jako testovací uživatel (aplikace je v režimu *Testing*).
+- Aktualizace se stahují samy – po nasazení nové verze stačí aplikaci zavřít a znovu otevřít. Přeinstalace není potřeba.
+
 ## Struktura repozitáře
 
 ```
