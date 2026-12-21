@@ -1,13 +1,16 @@
-# Studijní asistent – prototyp anonymizace (Tým06)
+# Studijní asistent (Tým06)
 
-Prototyp kroků 1 a 3 pipeline z dokumentu *Architektura AI agenta* – **varianta A (regexy + slovník jmen)**:
+Mobilní aplikace (PWA), která z Gmailu vybírá důležité školní e-maily a osobní údaje před odesláním do AI anonymizuje.
+Běží na <https://studijni-asistent-958157353371.europe-west1.run.app> – v telefonu přes *Přidat na plochu*.
+
+Původně prototyp kroků 1 a 3 pipeline z dokumentu *Architektura AI agenta* – **varianta A (regexy + slovník jmen)**:
 přihlášení školním/Gmail účtem přes Google OAuth, načtení posledních 20 e-mailů a u každého
 tlačítko **„Zobrazit anonymní verzi“**, která ukáže přesně to, co by odešlo do AI (osobní údaje → `*****`).
 
 ## Struktura repozitáře
 
 ```
-prototyp-anonymizace/
+studijni-asistent/
 ├─ backend/          Spring Boot 4.1 (Java 25) – REST API, Gmail, anonymizace, testy
 ├─ frontend/         React 19 + TypeScript + Vite – stránka pro připojení a seznam e-mailů
 ├─ docs/             dokumentace projektu (Word)
