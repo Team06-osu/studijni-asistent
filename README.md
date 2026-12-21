@@ -14,12 +14,12 @@ Aplikace je PWA – nestahuje se z Google Play ani App Store, instaluje se pří
 **Android (Chrome)**
 1. Otevři <https://studijni-asistent-958157353371.europe-west1.run.app> v **Chromu**
    (ne v prohlížeči uvnitř jiné aplikace, např. Messengeru nebo Gmailu).
-2. Menu **⋮** → **Přidat na plochu** → **Nainstalovat** (případně *Nainstalovat a vytvořit zástupce*).
+2. Menu **⋮** > **Přidat na plochu** > **Nainstalovat** (případně *Nainstalovat a vytvořit zástupce*).
 3. Aplikace se objeví mezi aplikacemi a na ploše.
 
 **iPhone (Safari)**
 1. Otevři stejnou adresu v **Safari**.
-2. Tlačítko **Sdílet** → **Přidat na plochu**, nech zapnuté **Otevřít jako webovou aplikaci** → **Přidat**.
+2. Tlačítko **Sdílet** > **Přidat na plochu**, nech zapnuté **Otevřít jako webovou aplikaci** > **Přidat**.
 
 Poznámky:
 - Přihlásit se zatím jde jen účtem, který je v Google OAuth přidaný jako testovací uživatel (aplikace je v režimu *Testing*).
